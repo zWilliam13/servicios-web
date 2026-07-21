@@ -1,0 +1,179 @@
+// Prisma schema — Web de servicios digitales
+// Ver plan en C:\Users\William\.claude\plans\compiled-wibbling-marble.md
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Administración ----------
+
+enum RolAdministrador {
+  ADMIN
+}
+
+model UsuarioAdministrador {
+  id           String           @id @default(cuid())
+  nombre       String
+  email        String           @unique
+  passwordHash String
+  rol          RolAdministrador @default(ADMIN)
+  activo       Boolean          @default(true)
+  ultimoAcceso DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  historial HistorialEstado[]
+  notas     NotaSeguimiento[]
+
+  @@map("usuarios_administradores")
+}
+
+// ---------- Cotizaciones ----------
+
+enum EstadoSolicitud {
+  NUEVA
+  CONTACTADA
+  EN_EVALUACION
+  COTIZACION_ENVIADA
+  EN_NEGOCIACION
+  APROBADA
+  EN_DESARROLLO
+  FINALIZADA
+  NO_CONCRETADA
+}
+
+model SolicitudCotizacion {
+  id                     String          @id @default(cuid())
+  numero                 String          @unique
+  nombre                 String
+  empresa                String?
+  telefono               String
+  correo                 String
+  tipoServicio           String
+  descripcionNecesidad   String
+  presupuestoAprox       String?
+  fechaEstimadaInicio    String?
+  medioContactoPreferido String?
+  estado                 EstadoSolicitud @default(NUEVA)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  historial HistorialEstado[]
+  notas     NotaSeguimiento[]
+
+  @@map("solicitudes_cotizacion")
+}
+
+model HistorialEstado {
+  id             String               @id @default(cuid())
+  solicitudId    String
+  solicitud      SolicitudCotizacion  @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  estadoAnterior EstadoSolicitud?
+  estadoNuevo    EstadoSolicitud
+  usuarioAdminId String?
+  usuarioAdmin   UsuarioAdministrador? @relation(fields: [usuarioAdminId], references: [id], onDelete: SetNull)
+  comentario     String?
+  createdAt      DateTime             @default(now())
+
+  @@map("historial_estados")
+}
+
+model NotaSeguimiento {
+  id               String              @id @default(cuid())
+  solicitudId      String
+  solicitud        SolicitudCotizacion @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  usuarioAdminId   String
+  usuarioAdmin     UsuarioAdministrador @relation(fields: [usuarioAdminId], references: [id])
+  nota             String
+  fechaSeguimiento DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@map("notas_seguimiento")
+}
+
+// ---------- Contenido administrable ----------
+
+model Servicio {
+  id                String   @id @default(cuid())
+  nombre            String
+  slug              String   @unique
+  descripcion       String
+  problemaResuelve  String
+  incluye           String[]
+  precioReferencial String?
+  ordenVisual       Int      @default(0)
+  activo            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("servicios")
+}
+
+model Paquete {
+  id                String   @id @default(cuid())
+  nombre            String
+  slug              String   @unique
+  dirigidoA         String
+  descripcion       String
+  incluye           String[]
+  precioReferencial String?
+  ordenVisual       Int      @default(0)
+  activo            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("paquetes")
+}
+
+enum EstadoProyecto {
+  DEMO_INTERNO
+  EN_PROGRESO
+  COMPLETADO
+}
+
+model ProyectoPortafolio {
+  id                   String         @id @default(cuid())
+  nombre               String
+  slug                 String         @unique
+  tipoSolucion         String
+  problemaIdentificado String
+  solucionDesarrollada String
+  tecnologias          String[]
+  capturas             String[]
+  estadoProyecto       EstadoProyecto @default(DEMO_INTERNO)
+  ordenVisual          Int            @default(0)
+  activo               Boolean        @default(true)
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@map("proyectos_portafolio")
+}
+
+model PreguntaFrecuente {
+  id          String   @id @default(cuid())
+  pregunta    String
+  respuesta   String
+  categoria   String?
+  ordenVisual Int      @default(0)
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("preguntas_frecuentes")
+}
+
+model ConfiguracionSitio {
+  id          String   @id @default(cuid())
+  clave       String   @unique
+  valor       String
+  descripcion String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("configuracion_sitio")
+}

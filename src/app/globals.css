@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fbf7ef;
+  --foreground: #241d17;
+  /* #6b5d4f frente a --background da ~5.9:1 (WCAG AA); el tono anterior daba 3.8:1 */
+  --muted: #6b5d4f;
+  --border: #e5d7c1;
+
+  /* #994b24 frente a --background da ~5.8:1; el tono anterior daba 4.17:1 (no pasaba AA) */
+  --accent: #94471f;
+  --accent-foreground: #ffffff;
+  --surface: #fffaf2;
+  --surface-strong: #f7ead8;
+  --ink-soft: #3a3027;
+
+  /* Paleta cálida secundaria — usada en bloques/acentos por tarjeta, rotando.
+     Los tonos "-soft" son fondo; los tonos base son solo decorativos (el
+     punto de color, sin texto encima, así que no necesitan pasar contraste). */
+  --terracota: #c1682f;
+  --terracota-soft: #f3ddc9;
+  --mostaza: #c99a2e;
+  --mostaza-soft: #f5e9c9;
+  --salvia: #6f8763;
+  --salvia-soft: #dfe6d3;
+  --rosa: #b56a63;
+  --rosa-soft: #f2dcd6;
+
+  /* Tokens del bloque decorativo WarmVisual (tarjetas de portada) */
+  --warm-visual-bg: #f3e4d0;
+  --warm-blob-1: #d9965e;
+  --warm-blob-2: #a65128;
+
+  /* Variantes oscurecidas para TEXTO sobre los fondos "-soft" (ej. el número
+     01/02 dentro del tile). Los tonos base de arriba dan 2-3:1 sobre su
+     "-soft" — no pasan AA (4.5:1) para texto pequeño. */
+  --terracota-texto: #8a4419;
+  --mostaza-texto: #7a5f10;
+  --salvia-texto: #4a5d42;
+  --rosa-texto: #8a4941;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-terracota: var(--terracota);
+  --color-terracota-soft: var(--terracota-soft);
+  --color-mostaza: var(--mostaza);
+  --color-mostaza-soft: var(--mostaza-soft);
+  --color-salvia: var(--salvia);
+  --color-salvia-soft: var(--salvia-soft);
+  --color-rosa: var(--rosa);
+  --color-rosa-soft: var(--rosa-soft);
+
+  --color-terracota-texto: var(--terracota-texto);
+  --color-mostaza-texto: var(--mostaza-texto);
+  --color-salvia-texto: var(--salvia-texto);
+  --color-rosa-texto: var(--rosa-texto);
+
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-ink-soft: var(--ink-soft);
+
+  --font-sans: "Aptos", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(193, 104, 47, 0.12), transparent 28rem),
+    radial-gradient(circle at 85% 8%, rgba(111, 135, 99, 0.1), transparent 24rem),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "kern", "liga", "calt";
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-serif {
+  font-family: var(--font-serif);
+  font-feature-settings: "kern", "liga";
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  opacity: 0.38;
+  background-image:
+    linear-gradient(rgba(36, 29, 23, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 29, 23, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, black, transparent 72%);
+}
+
+::selection {
+  background: var(--terracota-soft);
+  color: var(--foreground);
+}
+
+/* Foco de teclado consistente con la marca (en vez del azul genérico del navegador) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
